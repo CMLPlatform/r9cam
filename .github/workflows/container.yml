@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-# spell-checker: ignore aquasecurity
+# spell-checker: ignore aquasec
 
 # The Dockerfile COPYs pyproject.toml and uv.lock and builds the venv from them,
 # so a lock change really does change the image — it belongs in the path filter.
@@ -81,17 +81,14 @@ jobs:
       # scheduled run is the gate that can actually go red for a reason.
       - name: Scan image with Trivy (report)
         if: github.event_name == 'pull_request'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: docker://aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
         with:
-          image-ref: r9cam:${{ github.sha }}
-          format: sarif
-          output: trivy-image.sarif
-          exit-code: "0"
-          ignore-unfixed: true
-          severity: HIGH,CRITICAL
-          # Without this the SARIF carries every severity, so the Security tab
-          # stops matching what the gate below actually enforces.
-          limit-severities-for-sarif: true
+          # The severity filter applies to the SARIF too, so the Security tab
+          # matches what the gate below enforces.
+          args: >-
+            image --format sarif --output trivy-image.sarif --exit-code 0
+            --ignore-unfixed --severity HIGH,CRITICAL
+            r9cam:${{ github.sha }}
 
       - name: Upload Trivy results
         if: github.event_name == 'pull_request'
@@ -102,10 +99,9 @@ jobs:
 
       - name: Scan image with Trivy (gate)
         if: github.event_name != 'pull_request'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: docker://aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
         with:
-          image-ref: r9cam:${{ github.sha }}
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          severity: HIGH,CRITICAL
+          args: >-
+            image --format table --exit-code 1
+            --ignore-unfixed --severity HIGH,CRITICAL
+            r9cam:${{ github.sha }}
