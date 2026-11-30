@@ -239,15 +239,19 @@ jobs:
 
       # Unlike the uv export in the assets job, this SBOM also lists the Debian packages.
       - name: Image SBOM
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: docker://aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
         env:
           # The pushed digest is an index; without a platform Trivy looks for linux/amd64 in it.
           TRIVY_PLATFORM: linux/arm64
+          # The container does not see the runner's docker login; these reach the registry
+          # when the digest is not in the local daemon.
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         with:
-          image-ref: ${{ env.IMAGE }}@${{ steps.push.outputs.digest }}
-          format: cyclonedx
-          output: r9cam-image.cdx.json
-          cache: "false" # a release build never restores a cache another workflow wrote
+          # A release build never restores a cache another workflow wrote, so no cache dir is mounted.
+          args: >-
+            image --format cyclonedx --output r9cam-image.cdx.json
+            ${{ env.IMAGE }}@${{ steps.push.outputs.digest }}
 
       - name: Attest build provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
