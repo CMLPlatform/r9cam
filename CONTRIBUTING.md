@@ -50,6 +50,10 @@ That run keeps `.mutation/`, so only mutants of changed files are regenerated, a
 It skips the baseline comparison, because that needs a full run.
 Run `just clean` to start from an empty `.mutation/` again.
 
+`just mutation-diff` runs that check on only the functions your branch changed since it split off `origin/main`, and fails when one has more survivors than the baseline lists.
+A pull request that touches `app/delivery`, `app/relay` or `r9cam_models/src` gets it as the advisory "mutation diff" check.
+It is not a required check and cannot see survivors in code the branch left alone, so run `just mutation` after you change the tests.
+
 `just fuzz` runs the Atheris harness in `fuzz/relay_frames.py` for a minute.
 It feeds raw backend frames through the relay seam and fails when anything but a `ValidationError` escapes, or when an allowlisted command routes to a route outside the allowlist.
 A crashing input lands in `reports/fuzz/`.
