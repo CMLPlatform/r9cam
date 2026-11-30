@@ -11,7 +11,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.auth.dependencies import reload_authorized_keys, verify_request
 from app.camera.services.manager import CameraManager
-from app.core import bootstrap
+from app.core import bootstrap, middleware
 from app.core.runtime import AppRuntime, set_active_runtime
 from app.core.settings import settings
 from app.main import app
@@ -69,6 +69,14 @@ def _isolated_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     credentials_file = tmp_path / ".config" / "r9cam" / "relay_credentials.json"
     monkeypatch.setattr(pairing_credentials, "_CREDENTIALS_FILE", credentials_file)
     monkeypatch.setattr(bootstrap, "_CREDENTIALS_FILE", credentials_file)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_login_limiter() -> None:
+    """Forget failed logins left by an earlier test or pass."""
+    # mutmut runs its stats and clean passes in one process: failures counted in the first would
+    # otherwise answer 429 instead of 403 in the second.
+    middleware._rate_limiter._attempts.clear()
 
 
 @pytest.fixture

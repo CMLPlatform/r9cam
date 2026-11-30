@@ -109,7 +109,13 @@
   only_mutate                        = ["app/delivery/*", "app/relay/*", "src/r9cam_models/*"]
   # A fixed Hypothesis seed also turns off its example database, so each mutant gets the same verdict every run.
   pytest_add_cli_args                = ["-q", "-p", "no:cacheprovider", "-p", "no:codspeed", "--hypothesis-seed=0"]
-  pytest_add_cli_args_test_selection = ["tests/unit", "tests/integration"]
+  # Two tests read repo-root files (.env.example, INSTALL.md, babel.cfg) that the staged copy leaves out.
+  pytest_add_cli_args_test_selection = [
+    "tests/unit",
+    "tests/integration",
+    "--ignore=tests/unit/core/test_settings_documented.py",
+    "--deselect=tests/integration/test_i18n.py::TestCatalogue::test_pot_is_current",
+  ]
   source_paths                       = ["app", "src/r9cam_models"]
 
 [tool.ruff]

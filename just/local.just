@@ -39,6 +39,25 @@ mutation *ARGS:
         sed 's/__mutmut_[0-9]*$//' reports/mutation/survivors.txt | uniq -c | diff .mutation/baseline-counts.txt -; \
     fi
 
+# Mutation-test only the functions this branch changed since it split off a git ref (default
+# origin/main), and fail when one has more survivors than tests/mutation-baseline.txt lists.
+# It cannot see survivors in code the branch left alone: `just mutation` still does.
+mutation-diff base='origin/main':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    patterns=$(uv run python scripts/mutation_diff.py "$(git merge-base {{base}} HEAD)")
+    if [ -z "$patterns" ]; then echo "no changed function in a mutated module"; exit 0; fi
+    # The patterns hold *, so keep the shell from expanding them as file names.
+    set -f
+    {{just_executable()}} --justfile {{justfile()}} mutation $patterns
+    sed 's/ *#.*//; /^$/d; s/__mutmut_[0-9]*$//' tests/mutation-baseline.txt | LC_ALL=C sort | uniq -c > .mutation/baseline-counts.txt
+    sed 's/__mutmut_[0-9]*$//' reports/mutation/survivors.txt | LC_ALL=C sort | uniq -c \
+        | awk 'FILENAME == ARGV[1] { base[$2] = $1; next } $1 > base[$2] { print $2, base[$2] + 0, "->", $1 }' \
+            .mutation/baseline-counts.txt - > reports/mutation/new-survivors.txt
+    echo "functions above baseline:"
+    cat reports/mutation/new-survivors.txt
+    test ! -s reports/mutation/new-survivors.txt
+
 # Fuzz the relay trust boundary. Flags go to libFuzzer, for example `just fuzz -runs=20000 -seed=1`.
 fuzz *flags="-max_total_time=60":
     mkdir -p reports/fuzz
