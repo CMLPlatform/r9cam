@@ -9,7 +9,7 @@ name: mutation diff
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ["app/delivery/**", "app/relay/**", "r9cam_models/src/**"]
+    paths: ["app/delivery/**", "app/relay/**", "r9cam_models/src/**", "scripts/mutation_diff.py", "just/local.just", "tests/mutation-baseline.txt"]
 
 permissions:
   contents: read
