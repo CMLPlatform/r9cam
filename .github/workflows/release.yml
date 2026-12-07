@@ -105,7 +105,7 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false # a release build never restores a cache another workflow wrote
-          version: "0.13.9"
+          version: "0.13.10"
           python-version: "3.13"
 
       # The SBOM lists the locked runtime dependencies, which is what the container
