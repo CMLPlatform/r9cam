@@ -81,7 +81,7 @@ jobs:
       # scheduled run is the gate that can actually go red for a reason.
       - name: Scan image with Trivy (report)
         if: github.event_name == 'pull_request'
-        uses: docker://aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+        uses: docker://aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
         with:
           # The severity filter applies to the SARIF too, so the Security tab
           # matches what the gate below enforces.
@@ -99,7 +99,7 @@ jobs:
 
       - name: Scan image with Trivy (gate)
         if: github.event_name != 'pull_request'
-        uses: docker://aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+        uses: docker://aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
         with:
           args: >-
             image --format table --exit-code 1
