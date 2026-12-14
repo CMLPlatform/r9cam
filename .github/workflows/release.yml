@@ -102,10 +102,10 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false # a release build never restores a cache another workflow wrote
-          version: "0.13.10"
+          version: "0.13.13"
           python-version: "3.13"
 
       # The SBOM lists the locked runtime dependencies, which is what the container
@@ -239,7 +239,7 @@ jobs:
 
       # Unlike the uv export in the assets job, this SBOM also lists the Debian packages.
       - name: Image SBOM
-        uses: docker://aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+        uses: docker://aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
         env:
           # The pushed digest is an index; without a platform Trivy looks for linux/amd64 in it.
           TRIVY_PLATFORM: linux/arm64
