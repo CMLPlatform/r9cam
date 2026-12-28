@@ -133,7 +133,7 @@ repos:
   # Misspelt words in code, comments and docs. It fixes the ones it is sure of and
   # fails, so you review the fix. List a word it must leave alone in _typos.toml.
   - repo: https://github.com/crate-ci/typos
-    rev: 276087d9a4f06398b3e04825487805e2d7375888 # frozen: v1.52.2
+    rev: 530a344fe896d73d3051f14d9985d10463c95fba # frozen: v1.53.0
     hooks:
       - id: typos
         # Copier writes the template's commit id here, and a hex id can spell a word
