@@ -72,7 +72,7 @@ services:
     # ``-ffmpeg`` variant is required because ``runOnReady`` shells out to
     # ffmpeg and the default image doesn't ship it. Runs on the host network so
     # all three listeners (8554/8888/9997) are reachable from the app container.
-    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
+    image: bluenviron/mediamtx:1.23.0-ffmpeg@sha256:5eaaa67d61e2202458684c8b7da2c4f91f9536970a69db37858b3044a8b016d0
     restart: unless-stopped
     volumes:
       - ./mediamtx.yml:/mediamtx.yml:ro
@@ -88,7 +88,7 @@ services:
 
   alloy:
     <<: *runtime-hardening
-    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+    image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
     restart: unless-stopped
     volumes:
       - ./config.alloy:/etc/alloy/config.alloy:ro
