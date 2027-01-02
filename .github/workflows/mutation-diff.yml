@@ -41,11 +41,11 @@ jobs:
         with:
           enable-cache: true
           save-cache: false
-          version: "0.13.13"
+          version: "0.14.0"
 
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
-          tool: just@1.59.0
+          tool: just@1.60.0
           fallback: none
 
       - run: uv sync --locked
